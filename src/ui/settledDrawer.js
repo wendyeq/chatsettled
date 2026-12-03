@@ -385,9 +385,6 @@
         if (typeof mountPoint.bottomOffsetPx === 'number') {
           this.rootEl.style.bottom = `${mountPoint.bottomOffsetPx}px`;
         }
-        if (mountPoint.surfaceBg) {
-          this.rootEl.style.setProperty('--gs-surface-bg', mountPoint.surfaceBg);
-        }
         this._observeHostWidth(parent);
       } else {
         this.rootEl.style.bottom = '';

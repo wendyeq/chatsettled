@@ -48,9 +48,11 @@
   padding-bottom: 62px !important;
 }
 
-/* Settled Drawer (floating above sidebar footer, opens upwards) */
+/* Settled Drawer (floating above sidebar footer, opens upwards)
+ * Binds directly to Gemini's live Material 3 CSS custom properties so Light / Dark / System
+ * theme switches take effect instantaneously in the same paint frame with zero JS polling. */
 .gs-drawer {
-  --gs-surface-bg: #f0f4f9;
+  --gs-surface-fallback: #f8fafd;
   position: relative;
   z-index: 20;
   margin: 4px 10px 8px;
@@ -58,13 +60,17 @@
   border-radius: 12px;
   background-color: rgba(128, 128, 128, 0.08);
   font-family: inherit;
-  color: inherit;
+  color: var(--gem-sys-color--on-surface, inherit);
   box-sizing: border-box;
 }
 
+.dark-theme .gs-drawer {
+  --gs-surface-fallback: #1e1f20;
+}
+
 @media (prefers-color-scheme: dark) {
-  .gs-drawer {
-    --gs-surface-bg: #1e1f20;
+  body:not(.light-theme) .gs-drawer {
+    --gs-surface-fallback: #1e1f20;
   }
 }
 
@@ -78,9 +84,17 @@
   flex-direction: column-reverse;
   padding: 5px 6px;
   border-radius: 14px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background-color: var(--gs-surface-bg);
+  border: 1px solid var(--gem-sys-color--outline-variant, rgba(128, 128, 128, 0.22));
+  background-color: var(
+    --gem-sys-color--surface-container-low,
+    var(--gem-sys-color--surface-container, var(--gs-surface-fallback))
+  );
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.dark-theme .gs-drawer-docked {
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.36), 0 2px 8px rgba(0, 0, 0, 0.24);
 }
 
 .gs-drawer-narrow-hidden {

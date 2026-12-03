@@ -173,24 +173,6 @@
     },
 
     /**
-     * Find the nearest opaque background color walking up from an element.
-     * Used so the floating overlay drawer matches Gemini's exact Light/Dark surface.
-     * @param {HTMLElement} startEl
-     * @returns {string | null}
-     */
-    _resolveSurfaceBackground(startEl) {
-      let el = /** @type {HTMLElement | null} */ (startEl);
-      for (let depth = 0; el && depth < 10; depth += 1) {
-        const bg = getComputedStyle(el).backgroundColor;
-        if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') {
-          return bg;
-        }
-        el = el.parentElement;
-      }
-      return null;
-    },
-
-    /**
      * Find the best mount point for the Settled drawer:
      * Priority 1: Floating overlay anchored inside Gemini's sidebar container
      *             ([data-test-id="overflow-container"] / .sidenav-with-history-container),
@@ -203,8 +185,7 @@
      *   beforeNode: Node | null,
      *   mode: 'float-bottom' | 'inline-top',
      *   scrollerEl?: HTMLElement | null,
-     *   bottomOffsetPx?: number,
-     *   surfaceBg?: string | null
+     *   bottomOffsetPx?: number
      * } | null}
      */
     findDrawerMountPoint() {
@@ -237,7 +218,6 @@
           mode: 'float-bottom',
           scrollerEl: scroller,
           bottomOffsetPx: footerHeight,
-          surfaceBg: this._resolveSurfaceBackground(host),
         };
       }
 
