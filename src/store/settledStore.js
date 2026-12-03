@@ -334,6 +334,17 @@
     }
 
     /**
+     * Explicitly set drawer collapsed state (idempotent no-op if unchanged).
+     * @param {boolean} collapsed
+     */
+    async setDrawerCollapsed(collapsed) {
+      const next = Boolean(collapsed);
+      if (this.state.ui.drawerCollapsed === next) return;
+      this.state.ui.drawerCollapsed = next;
+      await this._persist();
+    }
+
+    /**
      * @returns {SortMode}
      */
     getSortMode() {

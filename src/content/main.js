@@ -51,6 +51,7 @@
       onOpenChat: (id) => controller.openSettledChat(id),
       onUnsettle: (id) => controller.unsettle(id),
       onToggleCollapse: () => store.toggleDrawerCollapsed(),
+      onCollapse: () => store.setDrawerCollapsed(true),
       onSettleAll: () => controller.settleAllActive(),
       onRestoreAll: () => controller.restoreAllSettled(),
       onLoadMore: () => controller.loadOlderChats(),

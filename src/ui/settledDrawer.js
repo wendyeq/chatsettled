@@ -139,6 +139,45 @@
       this._loadMoreLabel = null;
       this._restoreArmed = false;
       this._restoreArmTimer = null;
+      this._dismissBound = false;
+    }
+
+    _bindOutsideDismiss() {
+      if (this._dismissBound) return;
+      this._dismissBound = true;
+
+      // Collapse floating drawer when clicking anywhere outside the drawer (without swallowing the click)
+      document.addEventListener(
+        'pointerdown',
+        (e) => {
+          if (this._lastCollapsed || !this.rootEl) return;
+          if (!(e.target instanceof Node)) return;
+          if (this.rootEl.contains(e.target)) return;
+          if (e.target instanceof HTMLElement && e.target.closest('.gs-toast')) return;
+
+          if (this.handlers.onCollapse) {
+            this.handlers.onCollapse();
+          } else if (this.handlers.onToggleCollapse) {
+            this.handlers.onToggleCollapse();
+          }
+        },
+        true
+      );
+
+      // Collapse on Escape when drawer is open (if search has text, first Escape clears filter)
+      document.addEventListener(
+        'keydown',
+        (e) => {
+          if (e.key !== 'Escape' || this._lastCollapsed) return;
+          if (document.activeElement === this._searchInput && this._filterText) return;
+          if (this.handlers.onCollapse) {
+            this.handlers.onCollapse();
+          } else if (this.handlers.onToggleCollapse) {
+            this.handlers.onToggleCollapse();
+          }
+        },
+        true
+      );
     }
 
     _armRestoreAll() {
@@ -331,6 +370,7 @@
 
       if (!this.rootEl) {
         this._createSkeleton();
+        this._bindOutsideDismiss();
       }
       if (!this.rootEl) return;
 
