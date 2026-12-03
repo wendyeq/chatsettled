@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ChatSettled</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img class="brand-icon" src="../icons/icon48.png" width="28" height="28" alt="" />
+      <div>
+        <h1 class="brand-name">ChatSettled</h1>
+        <p class="brand-sub">Inbox triage for AI chats</p>
+      </div>
+    </div>
+    <span class="version" id="version-badge">v1.0.0</span>
+  </header>
+
+  <section class="stats-card" aria-label="Local archive summary">
+    <div class="stats-row">
+      <span class="stats-num" id="settled-count">0</span>
+      <span class="stats-label" id="settled-label">settled chats stored locally</span>
+    </div>
+    <p class="stats-note">100% local storage &middot; Never leaves your browser</p>
+  </section>
+
+  <section class="help" aria-label="Quick guide">
+    <h2 class="section-title">How to use</h2>
+    <ul class="help-list">
+      <li>
+        <span class="badge">&check;</span>
+        <span>Hover any chat to settle it without deleting it.</span>
+      </li>
+      <li>
+        <kbd class="kbd" id="shortcut-kbd">Alt + S</kbd>
+        <span>Settle the current chat and jump to the next active one.</span>
+      </li>
+      <li>
+        <span class="badge">Settle all</span>
+        <span>Sweep non-pinned chats at once (pinned chats stay safe).</span>
+      </li>
+      <li>
+        <span class="badge">&hookleftarrow;</span>
+        <span>Open the bottom <strong>Settled</strong> bar to search, sort, or restore chats.</span>
+      </li>
+      <li>
+        <span class="badge">Auto</span>
+        <span>Sending a new message in a settled chat moves it back to Active.</span>
+      </li>
+    </ul>
+  </section>
+
+  <footer class="footer">
+    <a
+      class="open-btn"
+      href="https://gemini.google.com/app"
+      target="_blank"
+      rel="noopener noreferrer"
+    >Open Gemini Web</a>
+    <p class="disclaimer">Currently supports Gemini Web. Not affiliated with Google.</p>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

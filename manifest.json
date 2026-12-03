@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "ChatSettled",
+  "version": "1.0.0",
+  "description": "Archive finished chats into a collapsible drawer with one-click sweep, Alt+S shortcut, search, and auto-restore on new messages.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "ChatSettled",
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "permissions": [
+    "storage"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gemini.google.com/*"
+      ],
+      "css": [
+        "src/ui/styles.css"
+      ],
+      "js": [
+        "src/adapters/geminiDom.js",
+        "src/store/settledStore.js",
+        "src/ui/actionButton.js",
+        "src/ui/settledDrawer.js",
+        "src/engine/triageController.js",
+        "src/content/main.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,0 +1,449 @@
+/* ChatSettled - Namespaced UI styles (inherits host light/dark theme) */
+
+.gs-native-hidden {
+  display: none !important;
+}
+
+.gs-native-row {
+  position: relative !important;
+}
+
+.gs-inline-settle-btn {
+  position: absolute;
+  right: 36px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.14s ease, background-color 0.14s ease;
+}
+
+.gs-native-row:hover .gs-inline-settle-btn,
+.gs-inline-settle-btn:focus-visible {
+  opacity: 0.78;
+}
+
+.gs-inline-settle-btn:hover {
+  opacity: 1 !important;
+  background-color: rgba(128, 128, 128, 0.22);
+}
+
+/* Host & scroller helpers for floating bottom-docked drawer */
+.gs-dock-host {
+  position: relative !important;
+}
+
+.gs-scroller-pad {
+  padding-bottom: 62px !important;
+}
+
+/* Settled Drawer (floating above sidebar footer, opens upwards) */
+.gs-drawer {
+  --gs-surface-bg: #f0f4f9;
+  position: relative;
+  z-index: 20;
+  margin: 4px 10px 8px;
+  padding: 4px 6px;
+  border-radius: 12px;
+  background-color: rgba(128, 128, 128, 0.08);
+  font-family: inherit;
+  color: inherit;
+  box-sizing: border-box;
+}
+
+@media (prefers-color-scheme: dark) {
+  .gs-drawer {
+    --gs-surface-bg: #1e1f20;
+  }
+}
+
+.gs-drawer-docked {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 66px;
+  margin: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 5px 6px;
+  border-radius: 14px;
+  border: 1px solid rgba(128, 128, 128, 0.2);
+  background-color: var(--gs-surface-bg);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.gs-drawer-narrow-hidden {
+  display: none !important;
+}
+
+.gs-drawer-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gs-drawer-header {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 6px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  opacity: 0.86;
+  transition: background-color 0.14s ease, opacity 0.14s ease;
+}
+
+.gs-drawer-header:hover {
+  opacity: 1;
+  background-color: rgba(128, 128, 128, 0.14);
+}
+
+.gs-drawer-chevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
+}
+
+.gs-drawer-collapsed .gs-drawer-chevron {
+  transform: rotate(-90deg);
+}
+
+.gs-drawer-docked.gs-drawer-collapsed .gs-drawer-chevron {
+  transform: rotate(180deg);
+}
+
+.gs-drawer-title {
+  white-space: nowrap;
+}
+
+.gs-drawer-count {
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 0 7px;
+  border-radius: 999px;
+  background-color: rgba(128, 128, 128, 0.2);
+}
+
+.gs-settle-all-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border: none;
+  border-radius: 999px;
+  background-color: rgba(128, 128, 128, 0.14);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  opacity: 0.88;
+  transition: background-color 0.14s ease, opacity 0.14s ease;
+}
+
+.gs-settle-all-btn:hover:not(:disabled) {
+  opacity: 1;
+  background-color: rgba(128, 128, 128, 0.26);
+}
+
+.gs-settle-all-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.gs-drawer-body {
+  margin-top: 4px;
+}
+
+.gs-drawer-docked .gs-drawer-body {
+  margin-top: 0;
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.16);
+}
+
+.gs-drawer-collapsed .gs-drawer-body {
+  display: none;
+}
+
+.gs-drawer-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 2px 4px 6px;
+}
+
+.gs-drawer-tools[hidden] {
+  display: none;
+}
+
+.gs-drawer-search {
+  width: 100%;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid rgba(128, 128, 128, 0.28);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.gs-drawer-search:focus {
+  border-color: rgba(128, 128, 128, 0.6);
+}
+
+.gs-drawer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.gs-drawer-actions[hidden] {
+  display: none;
+}
+
+.gs-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: none;
+  border-radius: 8px;
+  background-color: rgba(128, 128, 128, 0.12);
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.82;
+  cursor: pointer;
+  transition: opacity 0.12s ease, background-color 0.12s ease;
+}
+
+.gs-sort-btn:hover {
+  opacity: 1;
+  background-color: rgba(128, 128, 128, 0.22);
+}
+
+.gs-restore-all-btn {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 3px 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.72;
+  cursor: pointer;
+  transition: opacity 0.12s ease, background-color 0.12s ease;
+}
+
+.gs-restore-all-btn:hover {
+  opacity: 1;
+  background-color: rgba(128, 128, 128, 0.16);
+}
+
+.gs-restore-all-armed {
+  opacity: 1;
+  color: #dc2626;
+  background-color: rgba(220, 38, 38, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  .gs-restore-all-armed {
+    color: #f87171;
+    background-color: rgba(248, 113, 113, 0.16);
+  }
+}
+
+.gs-drawer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: min(260px, 42vh);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gs-drawer-empty-hint {
+  padding: 8px 10px 10px;
+  font-size: 12px;
+  line-height: 1.45;
+  opacity: 0.65;
+}
+
+.gs-drawer-empty-hint[hidden] {
+  display: none;
+}
+
+.gs-drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 8px;
+  padding: 2px 6px 2px 10px;
+  transition: background-color 0.12s ease;
+}
+
+.gs-drawer-item:hover {
+  background-color: rgba(128, 128, 128, 0.14);
+}
+
+.gs-drawer-item-active {
+  background-color: rgba(128, 128, 128, 0.22);
+  font-weight: 500;
+}
+
+.gs-drawer-open-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.gs-drawer-item:hover .gs-drawer-open-btn,
+.gs-drawer-item-active .gs-drawer-open-btn {
+  opacity: 1;
+}
+
+.gs-drawer-unsettle-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0.45;
+  cursor: pointer;
+  transition: opacity 0.12s ease, background-color 0.12s ease;
+}
+
+.gs-drawer-item:hover .gs-drawer-unsettle-btn,
+.gs-drawer-unsettle-btn:focus-visible {
+  opacity: 0.85;
+}
+
+.gs-drawer-unsettle-btn:hover {
+  opacity: 1 !important;
+  background-color: rgba(128, 128, 128, 0.24);
+}
+
+/* Minimal "Load older chats" text link (hidden when drawer expands or at end of history) */
+.gs-load-more-wrap {
+  display: flex;
+  justify-content: flex-start;
+  padding: 6px 14px 10px;
+}
+
+.gs-load-more-wrap[hidden] {
+  display: none;
+}
+
+.gs-load-more-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: 0.52;
+  cursor: pointer;
+  transition: opacity 0.14s ease;
+}
+
+.gs-load-more-btn:hover:not(:disabled) {
+  opacity: 0.9;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.gs-load-more-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Toast notification */
+.gs-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 99999;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #1f2428;
+  color: #f3f4f6;
+  font-size: 13px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.gs-toast-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.gs-toast-action {
+  border: none;
+  background: transparent;
+  color: #7dd3fc;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.gs-toast-action:hover {
+  text-decoration: underline;
+}
