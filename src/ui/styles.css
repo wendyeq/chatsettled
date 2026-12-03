@@ -46,31 +46,123 @@
 
 .gs-scroller-pad {
   padding-bottom: 62px !important;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 calc(100% - 78px),
+    transparent calc(100% - 48px)
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 calc(100% - 78px),
+    transparent calc(100% - 48px)
+  );
 }
 
 /* Settled Drawer (floating above sidebar footer, opens upwards)
  * Binds directly to Gemini's live Material 3 CSS custom properties so Light / Dark / System
  * theme switches take effect instantaneously in the same paint frame with zero JS polling. */
 .gs-drawer {
-  --gs-surface-fallback: #f8fafd;
+  /* Light theme defaults: airy Material 3 tonal surface on Gemini's #ffffff sidebar */
+  --gs-surface-collapsed: color-mix(
+    in oklab,
+    var(--gem-sys-color--surface-container-low, #f8fafd) 92%,
+    var(--gem-sys-color--surface-container, #f0f4f9)
+  );
+  --gs-surface-expanded: var(
+    --gem-sys-color--surface-container-lowest,
+    #ffffff
+  );
+  --gs-border-collapsed: rgba(0, 0, 0, 0.065);
+  --gs-border-expanded: rgba(0, 0, 0, 0.08);
+  --gs-divider: rgba(0, 0, 0, 0.065);
+  --gs-shadow-collapsed: none;
+  --gs-shadow-expanded: 0 4px 20px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+  --gs-input-bg: color-mix(
+    in oklab,
+    var(--gem-sys-color--surface-container, #f0f4f9) 78%,
+    var(--gem-sys-color--surface-container-lowest, #ffffff)
+  );
+  --gs-input-focus-border: color-mix(
+    in oklab,
+    var(--gem-sys-color--primary, #0b57d0) 48%,
+    transparent
+  );
+  --gs-chip-bg: rgba(0, 0, 0, 0.05);
+  --gs-chip-bg-hover: rgba(0, 0, 0, 0.09);
+  --gs-item-active-bg: rgba(0, 0, 0, 0.06);
+  --gs-muted-fg: var(--gem-sys-color--on-surface-variant, #444746);
+  --gs-danger-fg: #dc2626;
+  --gs-danger-bg: rgba(220, 38, 38, 0.12);
   position: relative;
   z-index: 20;
   margin: 4px 10px 8px;
-  padding: 4px 6px;
-  border-radius: 12px;
-  background-color: rgba(128, 128, 128, 0.08);
+  padding: 4px 5px;
+  border-radius: 14px;
+  background-color: var(--gs-surface-collapsed);
   font-family: inherit;
   color: var(--gem-sys-color--on-surface, inherit);
   box-sizing: border-box;
 }
 
 .dark-theme .gs-drawer {
-  --gs-surface-fallback: #1e1f20;
+  /* Step gently lighter than Gemini's #202020 dark sidebar with whisper-thin hairline borders */
+  --gs-surface-collapsed: color-mix(
+    in oklab,
+    var(--gem-sys-color--surface-container-high, #282a2c) 65%,
+    #202020
+  );
+  --gs-surface-expanded: var(
+    --gem-sys-color--surface-container-high,
+    #282a2c
+  );
+  --gs-border-collapsed: rgba(255, 255, 255, 0.065);
+  --gs-border-expanded: rgba(255, 255, 255, 0.08);
+  --gs-divider: rgba(255, 255, 255, 0.07);
+  --gs-shadow-collapsed: none;
+  --gs-shadow-expanded: 0 8px 28px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --gs-input-bg: rgba(255, 255, 255, 0.055);
+  --gs-input-focus-border: rgba(168, 199, 250, 0.45);
+  --gs-chip-bg: rgba(255, 255, 255, 0.075);
+  --gs-chip-bg-hover: rgba(255, 255, 255, 0.13);
+  --gs-item-active-bg: rgba(255, 255, 255, 0.09);
+  --gs-muted-fg: var(--gem-sys-color--on-surface-variant, #c4c7c5);
+  --gs-danger-fg: #f87171;
+  --gs-danger-bg: rgba(248, 113, 113, 0.16);
 }
 
 @media (prefers-color-scheme: dark) {
   body:not(.light-theme) .gs-drawer {
-    --gs-surface-fallback: #1e1f20;
+    --gs-surface-collapsed: color-mix(
+      in oklab,
+      var(--gem-sys-color--surface-container-high, #282a2c) 65%,
+      #202020
+    );
+    --gs-surface-expanded: var(
+      --gem-sys-color--surface-container-high,
+      #282a2c
+    );
+    --gs-border-collapsed: rgba(255, 255, 255, 0.065);
+    --gs-border-expanded: rgba(255, 255, 255, 0.08);
+    --gs-divider: rgba(255, 255, 255, 0.07);
+    --gs-shadow-collapsed: none;
+    --gs-shadow-expanded: 0 8px 28px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.3);
+    --gs-input-bg: rgba(255, 255, 255, 0.055);
+    --gs-input-focus-border: rgba(168, 199, 250, 0.45);
+    --gs-chip-bg: rgba(255, 255, 255, 0.075);
+    --gs-chip-bg-hover: rgba(255, 255, 255, 0.13);
+    --gs-item-active-bg: rgba(255, 255, 255, 0.09);
+    --gs-muted-fg: var(--gem-sys-color--on-surface-variant, #c4c7c5);
+    --gs-danger-fg: #f87171;
+    --gs-danger-bg: rgba(248, 113, 113, 0.16);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .gs-drawer {
+    --gs-border-collapsed: var(--gem-sys-color--outline, currentColor);
+    --gs-border-expanded: var(--gem-sys-color--outline, currentColor);
   }
 }
 
@@ -83,18 +175,31 @@
   display: flex;
   flex-direction: column-reverse;
   padding: 5px 6px;
-  border-radius: 14px;
-  border: 1px solid var(--gem-sys-color--outline-variant, rgba(128, 128, 128, 0.22));
-  background-color: var(
-    --gem-sys-color--surface-container-low,
-    var(--gem-sys-color--surface-container, var(--gs-surface-fallback))
-  );
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  border-radius: 16px;
+  border: 1px solid var(--gs-border-expanded);
+  background-color: var(--gs-surface-expanded);
+  box-shadow: var(--gs-shadow-expanded);
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    border-radius 0.16s ease,
+    box-shadow 0.16s ease,
+    color 0.16s ease;
 }
 
-.dark-theme .gs-drawer-docked {
-  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.36), 0 2px 8px rgba(0, 0, 0, 0.24);
+.gs-drawer-docked.gs-drawer-collapsed {
+  padding: 4px 5px;
+  border-radius: 20px;
+  border-color: var(--gs-border-collapsed);
+  background-color: var(--gs-surface-collapsed);
+  box-shadow: var(--gs-shadow-collapsed);
+}
+
+@media (forced-colors: active) {
+  .gs-drawer-docked {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
 }
 
 .gs-drawer-narrow-hidden {
@@ -113,27 +218,32 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 6px;
+  padding: 6px 8px;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   background: transparent;
   color: inherit;
   font: inherit;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  opacity: 0.86;
-  transition: background-color 0.14s ease, opacity 0.14s ease;
+  opacity: 0.92;
+  transition: background-color 0.14s ease, border-radius 0.14s ease, opacity 0.14s ease;
+}
+
+.gs-drawer-docked.gs-drawer-collapsed .gs-drawer-header {
+  border-radius: 999px;
 }
 
 .gs-drawer-header:hover {
   opacity: 1;
-  background-color: rgba(128, 128, 128, 0.14);
+  background-color: var(--gs-chip-bg);
 }
 
 .gs-drawer-chevron {
   display: inline-flex;
   flex-shrink: 0;
+  color: var(--gs-muted-fg);
   transition: transform 0.16s ease;
 }
 
@@ -152,9 +262,10 @@
 .gs-drawer-count {
   font-size: 11px;
   line-height: 1.4;
-  padding: 0 7px;
+  padding: 1px 7px;
   border-radius: 999px;
-  background-color: rgba(128, 128, 128, 0.2);
+  color: var(--gs-muted-fg);
+  background-color: var(--gs-chip-bg);
 }
 
 .gs-settle-all-btn {
@@ -162,26 +273,28 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 5px 9px;
+  padding: 5px 10px;
   border: none;
   border-radius: 999px;
-  background-color: rgba(128, 128, 128, 0.14);
+  background-color: var(--gs-chip-bg);
   color: inherit;
   font: inherit;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  opacity: 0.88;
+  opacity: 0.9;
   transition: background-color 0.14s ease, opacity 0.14s ease;
 }
 
 .gs-settle-all-btn:hover:not(:disabled) {
   opacity: 1;
-  background-color: rgba(128, 128, 128, 0.26);
+  background-color: var(--gs-chip-bg-hover);
 }
 
 .gs-settle-all-btn:disabled {
-  opacity: 0.35;
+  background-color: transparent;
+  color: var(--gs-muted-fg);
+  opacity: 0.45;
   cursor: default;
 }
 
@@ -193,7 +306,7 @@
   margin-top: 0;
   margin-bottom: 6px;
   padding-bottom: 6px;
-  border-bottom: 1px solid rgba(128, 128, 128, 0.16);
+  border-bottom: 1px solid var(--gs-divider);
 }
 
 .gs-drawer-collapsed .gs-drawer-body {
@@ -213,20 +326,21 @@
 
 .gs-drawer-search {
   width: 100%;
-  height: 28px;
-  padding: 0 9px;
-  border: 1px solid rgba(128, 128, 128, 0.28);
-  border-radius: 8px;
-  background: transparent;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background-color: var(--gs-input-bg);
   color: inherit;
   font: inherit;
   font-size: 12px;
   outline: none;
   box-sizing: border-box;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
 .gs-drawer-search:focus {
-  border-color: rgba(128, 128, 128, 0.6);
+  border-color: var(--gs-input-focus-border);
 }
 
 .gs-drawer-actions {
@@ -247,19 +361,19 @@
   padding: 3px 8px;
   border: none;
   border-radius: 8px;
-  background-color: rgba(128, 128, 128, 0.12);
+  background-color: var(--gs-chip-bg);
   color: inherit;
   font: inherit;
   font-size: 11px;
   font-weight: 500;
-  opacity: 0.82;
+  opacity: 0.86;
   cursor: pointer;
   transition: opacity 0.12s ease, background-color 0.12s ease;
 }
 
 .gs-sort-btn:hover {
   opacity: 1;
-  background-color: rgba(128, 128, 128, 0.22);
+  background-color: var(--gs-chip-bg-hover);
 }
 
 .gs-restore-all-btn {
@@ -269,31 +383,24 @@
   border: none;
   border-radius: 8px;
   background: transparent;
-  color: inherit;
+  color: var(--gs-muted-fg);
   font: inherit;
   font-size: 11px;
   font-weight: 500;
-  opacity: 0.72;
+  opacity: 0.8;
   cursor: pointer;
   transition: opacity 0.12s ease, background-color 0.12s ease;
 }
 
 .gs-restore-all-btn:hover {
   opacity: 1;
-  background-color: rgba(128, 128, 128, 0.16);
+  background-color: var(--gs-chip-bg);
 }
 
 .gs-restore-all-armed {
   opacity: 1;
-  color: #dc2626;
-  background-color: rgba(220, 38, 38, 0.12);
-}
-
-@media (prefers-color-scheme: dark) {
-  .gs-restore-all-armed {
-    color: #f87171;
-    background-color: rgba(248, 113, 113, 0.16);
-  }
+  color: var(--gs-danger-fg);
+  background-color: var(--gs-danger-bg);
 }
 
 .gs-drawer-list {
@@ -322,17 +429,17 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 2px 6px 2px 10px;
   transition: background-color 0.12s ease;
 }
 
 .gs-drawer-item:hover {
-  background-color: rgba(128, 128, 128, 0.14);
+  background-color: var(--gs-chip-bg);
 }
 
 .gs-drawer-item-active {
-  background-color: rgba(128, 128, 128, 0.22);
+  background-color: var(--gs-item-active-bg);
   font-weight: 500;
 }
 
@@ -381,7 +488,7 @@
 
 .gs-drawer-unsettle-btn:hover {
   opacity: 1 !important;
-  background-color: rgba(128, 128, 128, 0.24);
+  background-color: var(--gs-chip-bg-hover);
 }
 
 /* Minimal "Load older chats" text link (hidden when drawer expands or at end of history) */
