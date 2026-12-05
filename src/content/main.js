@@ -50,6 +50,7 @@
     const drawer = new NS.SettledDrawer({
       onOpenChat: (id) => controller.openSettledChat(id),
       onUnsettle: (id) => controller.unsettle(id),
+      onSettleProxy: (id, title) => controller.settleAndAdvance(id, title),
       onToggleCollapse: () => store.toggleDrawerCollapsed(),
       onCollapse: () => store.setDrawerCollapsed(true),
       onSettleAll: () => controller.settleAllActive(),

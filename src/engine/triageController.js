@@ -26,6 +26,7 @@
       this.drawer = drawer;
       this._bound = false;
       this._loadingMore = false;
+      this._probingRestore = false;
       this._reachedEnd = false;
       this._lastNativeCount = 0;
       this._lastWheelTriggerTs = 0;
@@ -76,13 +77,27 @@
         }
       }
 
+      // 2b. Retire any restored proxy rows that have now appeared in native DOM,
+      //     and render remaining restored proxies at the top of the Active list.
+      this.store.pruneRestoredProxies(liveOrderMap);
+      const restoredProxies = this.store
+        .getRestoredProxyList()
+        .filter((item) => !liveOrderMap.has(item.id) && !this.store.isSettled(item.id));
+      settleableActiveCount += restoredProxies.length;
+
+      const currentChatId = this.adapter.getCurrentChatId();
+      const proxyMountPoint = this.adapter.findRestoredProxyMountPoint();
+      if (proxyMountPoint && typeof this.drawer.renderRestoredProxies === 'function') {
+        this.drawer.renderRestoredProxies(proxyMountPoint, restoredProxies, currentChatId);
+      }
+
       // 3. Render proxy Settled drawer
       const settledList = this.store.getSettledList(liveOrderMap);
       this.drawer.ensureMounted(mountPoint);
       this.drawer.render(
         settledList,
         this.store.isDrawerCollapsed(),
-        this.adapter.getCurrentChatId(),
+        currentChatId,
         {
           activeCount: settleableActiveCount,
           pinnedActiveCount,
@@ -132,9 +147,12 @@
       }
 
       const matched = nativeItems.find((it) => it.id === chatId);
-      const resolvedTitle = title || matched?.title || 'Untitled chat';
+      const proxy = this.store.getRestoredProxy(chatId);
+      const resolvedTitle = title || matched?.title || proxy?.title || 'Untitled chat';
+      const resolvedOrder =
+        typeof matched?.index === 'number' ? matched.index : proxy?.nativeOrder;
 
-      await this.store.settle(chatId, resolvedTitle, matched?.index);
+      await this.store.settle(chatId, resolvedTitle, resolvedOrder);
       this.reconcile();
 
       if (nextTargetLink) {
@@ -143,35 +161,139 @@
 
       this.drawer.showToast('Moved to Settled', {
         label: 'Undo',
-        onClick: () => this.unsettle(chatId),
+        onClick: () => this.unsettle(chatId, { silentToast: true }),
       });
     }
 
     /**
      * Move a chat back to Active.
+     * If the chat lives in an unloaded older Gemini page, immediately surface a persisted
+     * Active proxy row and silently probe up to 2 native pages so near-history chats
+     * seamlessly upgrade to their native DOM row without blocking or over-fetching.
+     *
      * @param {string} chatId
+     * @param {{ silentToast?: boolean, skipProxy?: boolean }} [options]
      */
-    async unsettle(chatId) {
+    async unsettle(chatId, options = {}) {
       if (!chatId) return;
+
+      const settledMeta = this.store.getSettledItem(chatId);
       await this.store.unsettle(chatId);
       this.reconcile();
+
+      if (options.skipProxy) return;
+
+      const nativeItems = this.adapter.getNativeChatItems();
+      const inNativeDom = nativeItems.some((it) => it.id === chatId);
+      if (inNativeDom) return;
+
+      // 0ms immediate fallback: show proxy row in Active list so restored chat never vanishes
+      await this.store.addRestoredProxy(
+        chatId,
+        settledMeta?.title || 'Untitled chat',
+        settledMeta?.nativeOrder
+      );
+      this.reconcile();
+
+      if (!options.silentToast) {
+        this.drawer.showToast('Restored to Active', {
+          label: 'Open',
+          onClick: () => this.openSettledChat(chatId),
+        });
+      }
+
+      // Silently probe at most 2 native pages in the background; if found, native row takes over
+      this._probeNativeChatForRestored(chatId, 2);
+    }
+
+    /**
+     * Silently pull up to `maxPages` older native sidebar pages looking for a newly restored
+     * chat. Preserves the user's current scroll position and stops immediately once found.
+     *
+     * @param {string} targetChatId
+     * @param {number} [maxPages]
+     */
+    async _probeNativeChatForRestored(targetChatId, maxPages = 2) {
+      if (this._probingRestore || this._loadingMore || this._reachedEnd) return;
+      if (!this.store.isRestoredProxy(targetChatId)) return;
+
+      this._probingRestore = true;
+      const PAGE_WAIT_TIMEOUT_MS = 1800;
+      const POLL_MS = 150;
+      const scroller = this.adapter.findScrollerElement();
+      const savedScrollTop = scroller ? scroller.scrollTop : 0;
+
+      try {
+        for (let attempt = 0; attempt < maxPages; attempt += 1) {
+          if (!this.store.isRestoredProxy(targetChatId) || this._reachedEnd) break;
+
+          const beforeCount = this.adapter.getNativeChatItems().length;
+          if (!this.adapter.triggerNativeLoadMore()) break;
+
+          let loadedMore = false;
+          const deadline = Date.now() + PAGE_WAIT_TIMEOUT_MS;
+          while (Date.now() < deadline) {
+            await new Promise((r) => setTimeout(r, POLL_MS));
+            if (this.adapter.getNativeChatItems().length > beforeCount) {
+              loadedMore = true;
+              break;
+            }
+          }
+
+          if (scroller) {
+            scroller.scrollTop = savedScrollTop;
+          }
+
+          if (!loadedMore) {
+            this._reachedEnd = true;
+            break;
+          }
+
+          this.reconcile();
+
+          // Stop as soon as native DOM now contains the restored chat (proxy auto-pruned)
+          if (this.adapter.getNativeChatItems().some((it) => it.id === targetChatId)) {
+            break;
+          }
+        }
+      } finally {
+        if (scroller) {
+          scroller.scrollTop = savedScrollTop;
+        }
+        this._probingRestore = false;
+      }
     }
 
     /**
      * One-click sweep (Option A): settle all currently loaded non-pinned active chats
-     * in the sidebar, preserving pinned chats, with a single-click batch Undo toast.
+     * (plus any restored proxy rows) in the sidebar, preserving pinned chats, with batch Undo.
      */
     async settleAllActive() {
       const nativeItems = this.adapter.getNativeChatItems();
       const activeItems = nativeItems.filter((it) => !this.store.isSettled(it.id));
-      const toSettle = activeItems.filter((it) => !it.isPinned);
-      const pinnedKept = activeItems.length - toSettle.length;
+      const toSettleNative = activeItems.filter((it) => !it.isPinned);
+      const pinnedKept = activeItems.length - toSettleNative.length;
+      const restoredProxies = this.store
+        .getRestoredProxyList()
+        .filter((it) => !this.store.isSettled(it.id));
 
-      if (toSettle.length === 0) return;
+      const entries = [
+        ...restoredProxies.map((it) => ({
+          id: it.id,
+          title: it.title,
+          nativeOrder: it.nativeOrder,
+        })),
+        ...toSettleNative.map((it) => ({
+          id: it.id,
+          title: it.title,
+          nativeOrder: it.index,
+        })),
+      ];
 
-      const addedIds = await this.store.settleMany(
-        toSettle.map((it) => ({ id: it.id, title: it.title, nativeOrder: it.index }))
-      );
+      if (entries.length === 0) return;
+
+      const proxySnapshot = restoredProxies.map((it) => ({ ...it }));
+      const addedIds = await this.store.settleMany(entries);
       if (addedIds.length === 0) return;
 
       this.reconcile();
@@ -184,7 +306,16 @@
 
       this.drawer.showToast(`${baseLabel}${suffix}`, {
         label: 'Undo',
-        onClick: () => this.unsettleMany(addedIds),
+        onClick: async () => {
+          await this.unsettleMany(addedIds);
+          for (const proxy of proxySnapshot) {
+            const inDom = this.adapter.getNativeChatItems().some((it) => it.id === proxy.id);
+            if (!inDom) {
+              await this.store.addRestoredProxy(proxy.id, proxy.title, proxy.nativeOrder);
+            }
+          }
+          this.reconcile();
+        },
       });
     }
 
@@ -270,11 +401,18 @@
         // Give SPA router a moment to settle redirects
         setTimeout(() => {
           const currentId = this.adapter.getCurrentChatId();
-          if (currentId !== pending.id && this.store.isSettled(pending.id)) {
-            this.drawer.showToast('This chat appears to have been deleted.', {
-              label: 'Remove from Settled',
-              onClick: () => this.unsettle(pending.id),
-            });
+          if (currentId !== pending.id) {
+            if (this.store.isSettled(pending.id)) {
+              this.drawer.showToast('This chat appears to have been deleted.', {
+                label: 'Remove from Settled',
+                onClick: () => this.unsettle(pending.id, { skipProxy: true }),
+              });
+            } else if (this.store.isRestoredProxy(pending.id)) {
+              this.drawer.showToast('This chat appears to have been deleted.', {
+                label: 'Remove',
+                onClick: () => this.store.removeRestoredProxy(pending.id),
+              });
+            }
           }
         }, 1800);
       } catch (_) {

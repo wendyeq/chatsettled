@@ -22,8 +22,15 @@
    * @property {number} settledAt
    * @property {number} [nativeOrder]
    *
+   * @typedef {Object} RestoredProxyItem
+   * @property {string} id
+   * @property {string} title
+   * @property {number} restoredAt
+   * @property {number} [nativeOrder]
+   *
    * @typedef {Object} StoreState
    * @property {Record<string, SettledChatItem>} items
+   * @property {Record<string, RestoredProxyItem>} restoredProxies
    * @property {{ drawerCollapsed: boolean, sortMode: SortMode }} ui
    */
 
@@ -37,6 +44,7 @@
       /** @type {StoreState} */
       this.state = {
         items: {},
+        restoredProxies: {},
         ui: { drawerCollapsed: true, sortMode: 'recent' },
       };
       /** @type {Set<(state: StoreState) => void>} */
@@ -61,6 +69,10 @@
         if (saved && typeof saved === 'object') {
           this.state = {
             items: saved.items && typeof saved.items === 'object' ? saved.items : {},
+            restoredProxies:
+              saved.restoredProxies && typeof saved.restoredProxies === 'object'
+                ? saved.restoredProxies
+                : {},
             ui: {
               drawerCollapsed:
                 typeof saved.ui?.drawerCollapsed === 'boolean' ? saved.ui.drawerCollapsed : true,
@@ -84,6 +96,10 @@
         if (next && typeof next === 'object') {
           this.state = {
             items: next.items || {},
+            restoredProxies:
+              next.restoredProxies && typeof next.restoredProxies === 'object'
+                ? next.restoredProxies
+                : {},
             ui: {
               drawerCollapsed: Boolean(next.ui?.drawerCollapsed),
               sortMode: this._normalizeSortMode(next.ui?.sortMode),
@@ -131,6 +147,89 @@
      */
     isSettled(id) {
       return Boolean(id && Object.prototype.hasOwnProperty.call(this.state.items, id));
+    }
+
+    /**
+     * @param {string} id
+     * @returns {SettledChatItem | null}
+     */
+    getSettledItem(id) {
+      return id && this.isSettled(id) ? this.state.items[id] : null;
+    }
+
+    /**
+     * @param {string} id
+     * @returns {boolean}
+     */
+    isRestoredProxy(id) {
+      return Boolean(id && Object.prototype.hasOwnProperty.call(this.state.restoredProxies, id));
+    }
+
+    /**
+     * @param {string} id
+     * @returns {RestoredProxyItem | null}
+     */
+    getRestoredProxy(id) {
+      return id && this.isRestoredProxy(id) ? this.state.restoredProxies[id] : null;
+    }
+
+    /**
+     * Return restored chats currently waiting for their native paginated DOM row,
+     * sorted most-recently-restored first.
+     * @returns {RestoredProxyItem[]}
+     */
+    getRestoredProxyList() {
+      return Object.values(this.state.restoredProxies).sort((a, b) => b.restoredAt - a.restoredAt);
+    }
+
+    /**
+     * Record a restored chat as an Active proxy row until Gemini loads its native DOM row.
+     * @param {string} id
+     * @param {string} title
+     * @param {number} [nativeOrder]
+     */
+    async addRestoredProxy(id, title, nativeOrder) {
+      if (!id || this.isSettled(id)) return;
+      /** @type {RestoredProxyItem} */
+      const entry = {
+        id,
+        title: title || 'Untitled chat',
+        restoredAt: Date.now(),
+      };
+      if (typeof nativeOrder === 'number') {
+        entry.nativeOrder = nativeOrder;
+      }
+      this.state.restoredProxies[id] = entry;
+      await this._persist();
+    }
+
+    /**
+     * Remove a single restored proxy entry.
+     * @param {string} id
+     */
+    async removeRestoredProxy(id) {
+      if (!id || !this.isRestoredProxy(id)) return;
+      delete this.state.restoredProxies[id];
+      await this._persist();
+    }
+
+    /**
+     * Automatically retire any restored proxy rows whose native DOM row has now appeared
+     * (via pagination or new message bumping it to top).
+     * @param {Map<string, number>} liveOrderMap
+     */
+    async pruneRestoredProxies(liveOrderMap) {
+      if (!liveOrderMap || liveOrderMap.size === 0) return;
+      let changed = false;
+      for (const id of Object.keys(this.state.restoredProxies)) {
+        if (liveOrderMap.has(id) || this.isSettled(id)) {
+          delete this.state.restoredProxies[id];
+          changed = true;
+        }
+      }
+      if (changed) {
+        await this._persist();
+      }
     }
 
     /**
@@ -187,17 +286,21 @@
     async settle(id, title, nativeOrder) {
       if (!id) return;
       const existing = this.state.items[id];
+      const proxy = this.state.restoredProxies[id];
       const next = {
         id,
-        title: title || existing?.title || 'Untitled chat',
+        title: title || existing?.title || proxy?.title || 'Untitled chat',
         settledAt: Date.now(),
       };
       if (typeof nativeOrder === 'number') {
         next.nativeOrder = nativeOrder;
       } else if (typeof existing?.nativeOrder === 'number') {
         next.nativeOrder = existing.nativeOrder;
+      } else if (typeof proxy?.nativeOrder === 'number') {
+        next.nativeOrder = proxy.nativeOrder;
       }
       this.state.items[id] = next;
+      delete this.state.restoredProxies[id];
       await this._persist();
     }
 
@@ -224,16 +327,20 @@
 
       for (const entry of entries) {
         if (!entry?.id || this.isSettled(entry.id)) continue;
+        const proxy = this.state.restoredProxies[entry.id];
         /** @type {SettledChatItem} */
         const item = {
           id: entry.id,
-          title: entry.title || 'Untitled chat',
+          title: entry.title || proxy?.title || 'Untitled chat',
           settledAt: now - idx,
         };
         if (typeof entry.nativeOrder === 'number') {
           item.nativeOrder = entry.nativeOrder;
+        } else if (typeof proxy?.nativeOrder === 'number') {
+          item.nativeOrder = proxy.nativeOrder;
         }
         this.state.items[entry.id] = item;
+        delete this.state.restoredProxies[entry.id];
         addedIds.push(entry.id);
         idx += 1;
       }
@@ -272,6 +379,7 @@
       const previous = this.getSettledList();
       if (previous.length === 0) return [];
       this.state.items = {};
+      this.state.restoredProxies = {};
       await this._persist();
       return previous;
     }
@@ -294,6 +402,7 @@
           restored.nativeOrder = item.nativeOrder;
         }
         this.state.items[item.id] = restored;
+        delete this.state.restoredProxies[item.id];
       }
       await this._persist();
     }

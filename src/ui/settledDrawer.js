@@ -50,6 +50,10 @@
     return createSvgIcon(14, 2.2, [['polyline', { points: '6 9 12 15 18 9' }]]);
   }
 
+  function createCheckIcon() {
+    return createSvgIcon(15, 2.1, [['polyline', { points: '20 6 9 17 4 12' }]]);
+  }
+
   function createCheckAllIcon() {
     return createSvgIcon(14, 2.1, [
       ['path', { d: 'M18 6 7 17l-5-5' }],
@@ -137,6 +141,11 @@
       this._loadMoreBtn = null;
       /** @type {HTMLElement | null} */
       this._loadMoreLabel = null;
+      /** @type {HTMLElement | null} */
+      this._restoredSectionEl = null;
+      /** @type {HTMLUListElement | null} */
+      this._restoredListEl = null;
+      this._lastRestoredSignature = '';
       this._restoreArmed = false;
       this._restoreArmTimer = null;
       this._dismissBound = false;
@@ -627,6 +636,108 @@
 
       this._loadMoreBtn.disabled = Boolean(state.loading);
       this._loadMoreLabel.textContent = state.loading ? 'Loading...' : 'Load older chats';
+    }
+
+    /**
+     * Render restored chats that live in unloaded older Gemini pages directly at the top
+     * of the Active sidebar list so restoring old history provides 0ms immediate feedback.
+     * Automatically hides when empty (or once Gemini loads their native DOM rows).
+     *
+     * @param {{ parent: HTMLElement, beforeNode: Node | null }} mountPoint
+     * @param {Array<{id: string, title: string, restoredAt: number}>} items
+     * @param {string | null} activeChatId
+     */
+    renderRestoredProxies(mountPoint, items, activeChatId) {
+      if (!mountPoint?.parent) return;
+
+      if (!this._restoredSectionEl) {
+        const section = document.createElement('section');
+        section.className = 'gs-restored-section';
+        section.setAttribute('data-gs-ui', '1');
+        section.setAttribute('aria-label', 'Restored conversations');
+
+        const heading = document.createElement('div');
+        heading.className = 'gs-restored-label';
+        heading.textContent = 'Restored';
+        heading.setAttribute('data-gs-ui', '1');
+
+        const list = document.createElement('ul');
+        list.className = 'gs-restored-list';
+        list.setAttribute('data-gs-ui', '1');
+
+        section.append(heading, list);
+        this._restoredSectionEl = section;
+        this._restoredListEl = list;
+      }
+
+      if (
+        mountPoint.beforeNode &&
+        mountPoint.beforeNode.parentElement === mountPoint.parent
+      ) {
+        if (
+          this._restoredSectionEl.parentElement !== mountPoint.parent ||
+          this._restoredSectionEl.nextSibling !== mountPoint.beforeNode
+        ) {
+          mountPoint.parent.insertBefore(this._restoredSectionEl, mountPoint.beforeNode);
+        }
+      } else if (this._restoredSectionEl.parentElement !== mountPoint.parent) {
+        mountPoint.parent.prepend(this._restoredSectionEl);
+      }
+
+      const list = Array.isArray(items) ? items : [];
+      this._restoredSectionEl.hidden = list.length === 0;
+      if (list.length === 0) {
+        if (this._lastRestoredSignature !== '') {
+          this._restoredListEl?.replaceChildren();
+          this._lastRestoredSignature = '';
+        }
+        return;
+      }
+
+      const signature =
+        `${activeChatId || ''}|` + list.map((it) => `${it.id}:${it.title}`).join('\n');
+      if (signature === this._lastRestoredSignature) return;
+      this._lastRestoredSignature = signature;
+
+      const frag = document.createDocumentFragment();
+      for (const item of list) {
+        const li = document.createElement('li');
+        li.className = 'gs-restored-row';
+        if (item.id === activeChatId) {
+          li.classList.add('gs-restored-row-active');
+        }
+        li.setAttribute('data-gs-ui', '1');
+
+        const openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'gs-restored-open-btn';
+        openBtn.textContent = item.title;
+        openBtn.title = `${item.title} (restored from older history)`;
+        openBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          this.handlers.onOpenChat(item.id);
+        });
+
+        const settleBtn = document.createElement('button');
+        settleBtn.type = 'button';
+        settleBtn.className = 'gs-restored-settle-btn';
+        settleBtn.title = 'Move to Settled (Alt+S)';
+        settleBtn.setAttribute('aria-label', `Move ${item.title} to Settled`);
+        settleBtn.appendChild(createCheckIcon());
+        settleBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (this.handlers.onSettleProxy) {
+            this.handlers.onSettleProxy(item.id, item.title);
+          }
+        });
+
+        li.append(openBtn, settleBtn);
+        frag.appendChild(li);
+      }
+
+      this._restoredListEl?.replaceChildren(frag);
     }
 
     /**

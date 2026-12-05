@@ -298,6 +298,21 @@
     },
 
     /**
+     * Find the mount point directly above the native conversation list for restored proxy rows.
+     * Placed outside the framework's chat-row container when possible so Angular never clobbers it.
+     * @returns {{ parent: HTMLElement, beforeNode: Node | null } | null}
+     */
+    findRestoredProxyMountPoint() {
+      const conv = this.findConversationsContainer();
+      if (!conv) return null;
+      const sidebar = this.findSidebarContainer();
+      if (conv.parentElement && sidebar && sidebar.contains(conv.parentElement)) {
+        return { parent: conv.parentElement, beforeNode: conv };
+      }
+      return { parent: conv, beforeNode: conv.firstChild };
+    },
+
+    /**
      * Backwards-compatible helper returning the drawer parent container.
      * @returns {HTMLElement | null}
      */

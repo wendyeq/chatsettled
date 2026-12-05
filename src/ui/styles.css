@@ -491,6 +491,117 @@
   background-color: var(--gs-chip-bg-hover);
 }
 
+/* Restored proxy rows for older chats not yet fetched by Gemini's lazy pagination */
+.gs-restored-section {
+  margin: 2px 8px 6px;
+  font-family: inherit;
+  color: var(--gem-sys-color--on-surface, inherit);
+}
+
+.gs-restored-section[hidden] {
+  display: none;
+}
+
+.gs-restored-label {
+  padding: 2px 12px 4px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--gem-sys-color--on-surface-variant, inherit);
+  opacity: 0.72;
+}
+
+.gs-restored-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gs-restored-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  transition: background-color 0.14s ease;
+}
+
+.gs-restored-row:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.gs-restored-row-active {
+  background-color: rgba(0, 0, 0, 0.07);
+  font-weight: 500;
+}
+
+.dark-theme .gs-restored-row:hover {
+  background-color: rgba(255, 255, 255, 0.075);
+}
+
+.dark-theme .gs-restored-row-active {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  body:not(.light-theme) .gs-restored-row:hover {
+    background-color: rgba(255, 255, 255, 0.075);
+  }
+
+  body:not(.light-theme) .gs-restored-row-active {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.gs-restored-open-btn {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 36px 8px 12px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.gs-restored-settle-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.14s ease, background-color 0.14s ease;
+}
+
+.gs-restored-row:hover .gs-restored-settle-btn,
+.gs-restored-settle-btn:focus-visible {
+  opacity: 0.78;
+}
+
+.gs-restored-settle-btn:hover {
+  opacity: 1 !important;
+  background-color: rgba(128, 128, 128, 0.22);
+}
+
 /* Minimal "Load older chats" text link (hidden when drawer expands or at end of history) */
 .gs-load-more-wrap {
   display: flex;
